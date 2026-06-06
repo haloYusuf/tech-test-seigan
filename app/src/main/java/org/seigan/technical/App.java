@@ -3,35 +3,19 @@
  */
 package org.seigan.technical;
 
-import java.util.List;
 import java.util.Scanner;
 
-import org.seigan.technical.dao.book.BookDAO;
-import org.seigan.technical.dao.book.BookDAOImpl;
-import org.seigan.technical.models.Book;
+import org.seigan.technical.services.BookService;
 
 public class App {
     public String getGreeting() {
         return "Hello World!";
     }
 
-    private static String defaultHeaderGetCode(BookDAO data, Scanner scanner, String title, boolean isMenambah) {
-        System.out.println("=== " + title + " ===");
-        System.out.print("Kode : ");
-        String kode = scanner.nextLine();
-
-        while (isMenambah ? data.isAnyBook(kode) : !data.isAnyBook(kode)) {
-            System.out.println("Kode sudah dipakai!");
-            System.out.print("Kode : ");
-            kode = scanner.nextLine();
-        }
-        return kode;
-    }
-
     public static void main(String[] args) {
-        BookDAO data = new BookDAOImpl();
 
         Scanner scanner = new Scanner(System.in);
+        BookService service = new BookService();
         boolean loop = true;
 
         while (loop) {
@@ -50,72 +34,16 @@ public class App {
 
             switch (pilihan) {
                 case 1 -> {
-                    List<Book> dataBook = data.getAll();
-                    if (dataBook.isEmpty()) {
-                        System.out.println("Belum ada data yang tersedia!");
-                    } else {
-                        System.out.println("=== Menampilkan Daftar Buku ===");
-                        int hitung = 1;
-                        for (Book v : dataBook) {
-                            System.out.print(hitung + ". " + v.prettyOutput());
-                            hitung++;
-                        }
-                    }
+                    service.showListBook(scanner);
                 }
                 case 2 -> {
-                    String kode = defaultHeaderGetCode(data, scanner, "Menambah Buku", true);
-
-                    System.out.print("Judul : ");
-                    String judul = scanner.nextLine();
-
-                    System.out.print("Pengarang : ");
-                    String pengarang = scanner.nextLine();
-
-                    System.out.print("Tahun : ");
-                    int tahun = scanner.nextInt();
-
-                    System.out.print("Harga : Rp.");
-                    double harga = scanner.nextDouble();
-
-                    if (data.add(new Book(kode, judul, pengarang, tahun, harga))) {
-                        System.out.println("Data buku berhasil ditambahkan!");
-                    } else {
-                        System.out.println("Gagal menambahkan data buku!");
-                    }
-
+                    service.showAddBook(scanner);
                 }
                 case 3 -> {
-                    String kode = defaultHeaderGetCode(data, scanner, "Mengubah Buku", false);
-
-                    Book bukuCurrent = data.getBookById(kode);
-
-                    System.out.print("Judul (" + bukuCurrent.getJudul() + "): ");
-                    String judul = scanner.nextLine();
-
-                    System.out.print("Pengarang (" + bukuCurrent.getPengarang() + "): ");
-                    String pengarang = scanner.nextLine();
-
-                    System.out.print("Tahun (" + bukuCurrent.getTahun() + "): ");
-                    int tahun = scanner.nextInt();
-
-                    System.out.print("Harga (Rp." + bukuCurrent.getHarga() + "): Rp.");
-                    double harga = scanner.nextDouble();
-
-                    if (data.update(bukuCurrent, new Book(kode, judul, pengarang, tahun, harga))) {
-                        System.out.println("Berhasil memperbarui buku " + bukuCurrent.getKode() + "!");
-                    } else {
-                        System.out.println("Gagal menghapus buku!");
-                    }
+                    service.showUpdateBook(scanner);
                 }
                 case 4 -> {
-                    String kode = defaultHeaderGetCode(data, scanner, "Menghapus Buku", false);
-
-                    Book bukuHapus = data.getBookById(kode);
-                    if (data.delete(bukuHapus)) {
-                        System.out.println("Berhasil menghapus buku " + bukuHapus.getJudul() + "!");
-                    } else {
-                        System.out.println("Gagal menghapus buku!");
-                    }
+                    service.showDeleteBook(scanner);
                 }
                 case 0 -> {
                     loop = false;

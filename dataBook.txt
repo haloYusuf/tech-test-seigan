@@ -1,0 +1,3 @@
+k001|abcd mantap|lol|2000|60000.0
+k002|lol3|halo1|1992|40000.0
+k003|Halo2|Walawe2|2001|14000.0
